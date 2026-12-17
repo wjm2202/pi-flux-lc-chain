@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# KiCad backups / local state
+*-backups/
+*.kicad_prl
+*.lck
+fp-info-cache
+
+# Simulator output
+*.raw
+*.log
+slide2_reproduced.png
+
+# Private drafts (not part of the kit)
+LINKEDIN_POST.md

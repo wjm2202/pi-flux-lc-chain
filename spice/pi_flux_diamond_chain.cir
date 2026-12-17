@@ -1,0 +1,87 @@
+* 4-Diamond 1D Pi-Flux Differential LC Chain (13 Nodes, 2 Core Lattice Values)
+* Topology: 3 straight (+J) + 1 crossed (-J) capacitive links per diamond
+* Targets:  Bulk = 1.161 MHz & 1.642 MHz | Void defect = 1.206 MHz & 1.533 MHz
+* Probe:    Plot dB(V(H2P,H2N)), dB(V(RB1P,RB1N)), dB(V(H3P,H3N))
+*           across Rvoid = 1Meg (intact cage) vs 1 (RT1 voided)
+* ngspice:  comment out ".step param" and run once with Rvoid=1Meg, once with Rvoid=1
+
+.param LVAL=4.7u
+.param CC=1n
+.param RSER=0.6
+.param Rvoid=1Meg
+
+.subckt TANK P N PARAMS: CT=1n L0=4.7u RS=0.6
+L1 P MID {L0}
+R1 MID N {RS}
+C1 P N {CT}
+RBP P 0 100k
+RBN N 0 100k
+.ends TANK
+
+* --- 5 Hubs (Interior z=4 -> CT=1n; Ends z=2 -> CT=2n) ---
+XH0 H0P H0N TANK CT=2n L0={LVAL} RS={RSER}
+XH1 H1P H1N TANK CT=1n L0={LVAL} RS={RSER}
+XH2 H2P H2N TANK CT=1n L0={LVAL} RS={RSER}
+XH3 H3P H3N TANK CT=1n L0={LVAL} RS={RSER}
+XH4 H4P H4N TANK CT=2n L0={LVAL} RS={RSER}
+
+* --- 8 Rims (All z=2 -> CT=2n) ---
+XRT0 RT0P RT0N TANK CT=2n L0={LVAL} RS={RSER}
+XRB0 RB0P RB0N TANK CT=2n L0={LVAL} RS={RSER}
+XRT1 RT1P RT1N TANK CT=2n L0={LVAL} RS={RSER}
+XRB1 RB1P RB1N TANK CT=2n L0={LVAL} RS={RSER}
+XRT2 RT2P RT2N TANK CT=2n L0={LVAL} RS={RSER}
+XRB2 RB2P RB2N TANK CT=2n L0={LVAL} RS={RSER}
+XRT3 RT3P RT3N TANK CT=2n L0={LVAL} RS={RSER}
+XRB3 RB3P RB3N TANK CT=2n L0={LVAL} RS={RSER}
+
+* --- Diamond 0 (H0 <-> H1, crossed -J on RB0 -> H1) ---
+C0_1P H0P  RT0P {CC}
+C0_1N H0N  RT0N {CC}
+C0_2P RT0P H1P  {CC}
+C0_2N RT0N H1N  {CC}
+C0_3P H0P  RB0P {CC}
+C0_3N H0N  RB0N {CC}
+C0_4X RB0P H1N  {CC}
+C0_4Y RB0N H1P  {CC}
+
+* --- Diamond 1 (H1 <-> H2, crossed -J on RB1 -> H2) ---
+C1_1P H1P  RT1P {CC}
+C1_1N H1N  RT1N {CC}
+C1_2P RT1P H2P  {CC}
+C1_2N RT1N H2N  {CC}
+C1_3P H1P  RB1P {CC}
+C1_3N H1N  RB1N {CC}
+C1_4X RB1P H2N  {CC}
+C1_4Y RB1N H2P  {CC}
+
+* --- Diamond 2 (H2 <-> H3, crossed -J on RB2 -> H3) ---
+C2_1P H2P  RT2P {CC}
+C2_1N H2N  RT2N {CC}
+C2_2P RT2P H3P  {CC}
+C2_2N RT2N H3N  {CC}
+C2_3P H2P  RB2P {CC}
+C2_3N H2N  RB2N {CC}
+C2_4X RB2P H3N  {CC}
+C2_4Y RB2N H3P  {CC}
+
+* --- Diamond 3 (H3 <-> H4, crossed -J on RB3 -> H4) ---
+C3_1P H3P  RT3P {CC}
+C3_1N H3N  RT3N {CC}
+C3_2P RT3P H4P  {CC}
+C3_2N RT3N H4N  {CC}
+C3_3P H3P  RB3P {CC}
+C3_3N H3N  RB3N {CC}
+C3_4X RB3P H4N  {CC}
+C3_4Y RB3N H4P  {CC}
+
+* --- Balanced Differential Current Drive on H1 (1 mA diff, 0 common mode) ---
+IINP 0   H1P AC 0.5m
+IINN H1N 0   AC 0.5m
+
+* --- Void Short Across Top Rim RT1 (1Meg = intact, 1 = voided) ---
+RVoid1 RT1P RT1N {Rvoid}
+
+.step param Rvoid list 1Meg 1
+.ac dec 1000 1.0Meg 1.8Meg
+.end

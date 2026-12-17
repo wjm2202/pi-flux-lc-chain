@@ -1,0 +1,4 @@
+numpy>=1.24
+scipy>=1.10
+# optional, for plotting
+# matplotlib>=3.7

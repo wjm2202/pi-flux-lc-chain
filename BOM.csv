@@ -1,0 +1,10 @@
+Designator,Part / Specification,Qty,Stage,Footprint (v0.1 PCB),Notes
+"L_H0-H4, L_RT0-RT3, L_RB0-RB3","4.7 uH, Q >= 60 at 1.5 MHz (Rs <= 0.6 Ohm), closed-flux toroidal or shielded RF inductor",13,"Stage 1 (Required)","THT 7.62mm pitch (1.0mm drill, fits T50-6/T37-6 toroid)","Buy ~20 pcs to hand-bin 13 within +/-1% on an LCR meter or NanoVNA jig"
+"C_H0-H4, C_RT0-RT3, C_RB0-RB3, C_D0-D3","1.0 nF, C0G / NP0, +/-1%, 50 V",55,"Stage 1 (Required)","0805 SMD (2012 Metric)","32 coupling + 3 interior hubs (1 nF) + 4 end hubs (2x1 nF) + 16 rims (2x1 nF). Never use X7R/Y5V"
+"R_H0-H4, R_RT0-RT3, R_RB0-RB3","100 kOhm, +/-1%, 1/8 W",26,"Stage 1 (Required)","0805 SMD (2012 Metric)","DC bias from every P and N node to V_BIAS (JP_BIAS: GND for Stage 1, +2.5 V for Stage 2)"
+"C_TAP_H1-H3 (P & N)","68 pF, C0G / NP0, +/-2% (alt: 220 pF for stronger VNA floor)",6,"Stage 1 (Required)","0805 SMD (2012 Metric)","Weak balanced RF taps on H1, H2, H3 (-0.56% / -8.9 kHz shift)"
+"T1, T2, T3","Wideband 0.5-10 MHz 1:1 RF balun transformer",3,"Stage 1 (Required)","THT 2x2 (2.54x5.08mm pitch, 1.0mm drill)","Min 2 populated (H1 & H2); 3rd on H3 for 2-hop tests (~8-10 bifilar turns on high-mu toroid)"
+"J1, J2, J3","50 Ohm edge-launch SMA female jack (1.6 mm PCB)",3,"Stage 1 (Required)","SMA_EdgeLaunch_1.6mm","Port 1 (H1), Port 2 (H2), optional Port 3 (H3)"
+"JP_RT0-RT3, JP_RB1, JP_BIAS","2-pin 2.54 mm vertical male header + shunt caps",6,"Stage 1 (Required)","PinHeader_1x02_P2.54mm","4x void shorts (VOID0-3), 1x dark-node probe (DARK_RB1), 1x V_BIAS/GND select"
+"U1-U2 (opt. U3)","5 V SPST/SPDT CMOS analog switch, Ron ~1-5 Ohm, <50 ns (e.g., TS5A3159 / SN74LVC1G3157)",2,"Stage 2 (External)","Wire across VOID1 & VOID2 headers","External breakout for automated 4.5 us hopping; bias JP_BIAS at +2.5 V"
+"MCU","RP2040 / Raspberry Pi Pico (~$4-$6 USD)",1,"Stage 2 (External)","External controller","Runs firmware/bucket_brigade.ino (4.0 us burst + uniform 4.5 us or 1.0 us hops)"
