@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>pi-flux-lc-chain CRLH Steerable Radar Feed — Interactive Board & Beam Explorer</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 20px; }
+  h1 { font-size: 1.35rem; margin: 0 0 6px; }
+  .sub { color: #8b949e; font-size: 0.9rem; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; max-width: 1200px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px; }
+  canvas { width: 100%; background: #0b1912; border: 1px solid #23863655; border-radius: 6px; display: block; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 10px 0; font-size: 0.85rem; }
+  select, input[type=range] { accent-color: #3fb950; }
+  .info { font-family: ui-monospace, monospace; font-size: 0.82rem; background: #0d1117; padding: 10px; border-radius: 6px; margin-top: 10px; min-height: 44px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; background: #1f6feb33; color: #58a6ff; font-size: 0.78rem; margin-right: 6px; }
+</style>
+</head>
+<body>
+<h1>pi-flux-lc-chain — CRLH Steerable Radar Feed Explorer</h1>
+<div class="sub">Copyright &copy; 2026 Glen Osborne (New Zealand) | 100.0 &times; 98.0 mm 2-Layer FR-4 | 0.35 mm traces | 0.80 mm vias | RP2040 GPIO 2&ndash;5</div>
+<div class="grid">
+  <div class="card">
+    <div><span class="badge">PCB Layout</span>100.0 &times; 98.0 mm v0.1 E12 Bench Hardware</div>
+    <div class="controls">
+      <label><input type="checkbox" id="chkCopper" checked> Top Copper (0.35mm)</label>
+      <label><input type="checkbox" id="chkSilk" checked> Silkscreen</label>
+      <label><input type="checkbox" id="chkPads" checked> Components</label>
+    </div>
+    <canvas id="pcbCanvas" width="600" height="588"></canvas>
+    <div class="info" id="pcbInfo">Hover over any component on the PCB to inspect its designator, E12 value, LCSC part #, and coordinates.</div>
+  </div>
+  <div class="card">
+    <div><span class="badge">CRLH Beam Scanner</span>Balanced Condition: &Delta;C* = C<sub>c</sub> / &radic;2</div>
+    <div class="controls">
+      <label>Model:
+        <select id="modelSel">
+          <option value="bench">1.533 MHz E12 Bench Mod (v0.1)</option>
+          <option value="drone" selected>60.5 GHz Drone Radar (8-El SIW)</option>
+          <option value="auto">79.0 GHz Automotive Radar (8-El SIW)</option>
+        </select>
+      </label>
+      <label>Freq Offset (&Delta;f): <input type="range" id="freqSlider" min="-25" max="25" value="0" step="0.5"> <span id="freqVal">0.0%</span></label>
+    </div>
+    <canvas id="beamCanvas" width="460" height="460"></canvas>
+    <div class="info" id="beamInfo"></div>
+  </div>
+</div>
+<script>
+const COMPONENTS = [{"ref": "J1", "x": 4.0, "y": 49.0, "rot": 0, "val": "SMA_Edge_50Ohm (C496548)"}, {"ref": "J2", "x": 96.0, "y": 49.0, "rot": 180, "val": "SMA_Edge_50Ohm (C496548)"}, {"ref": "J3", "x": 50.0, "y": 12.0, "rot": 0, "val": "Pico_GPIO_2_5_Header (C2883696)"}, {"ref": "CC1", "x": 10.0, "y": 49.0, "rot": 0, "val": "1.0nF (C1710)"}, {"ref": "CC2", "x": 20.0, "y": 49.0, "rot": 0, "val": "1.0nF (C1710)"}, {"ref": "CC3", "x": 30.0, "y": 49.0, "rot": 0, "val": "1.0nF (C1710)"}, {"ref": "CC4", "x": 40.0, "y": 49.0, "rot": 0, "val": "1.0nF (C1710)"}, {"ref": "CC5", "x": 50.0, "y": 49.0, "rot": 0, "val": "1.0nF (C1710)"}, {"ref": "CC6", "x": 60.0, "y": 49.0, "rot": 0, "val": "1.0nF (C1710)"}, {"ref": "CC7", "x": 70.0, "y": 49.0, "rot": 0, "val": "1.0nF (C1710)"}, {"ref": "CC8", "x": 80.0, "y": 49.0, "rot": 0, "val": "1.0nF (C1710)"}, {"ref": "CC9", "x": 90.0, "y": 49.0, "rot": 0, "val": "1.0nF (C1710)"}, {"ref": "CH1", "x": 15.0, "y": 57.5, "rot": 90, "val": "0.51nF (C1760)"}, {"ref": "CT1", "x": 15.0, "y": 68.0, "rot": 0, "val": "2.7nF (C1725)"}, {"ref": "CB1", "x": 15.0, "y": 30.0, "rot": 0, "val": "1.33nF (C49678)"}, {"ref": "L1", "x": 15.0, "y": 40.5, "rot": 90, "val": "9.4uH (C282745)"}, {"ref": "CH2", "x": 25.0, "y": 57.5, "rot": 90, "val": "1.0nF (C1710)"}, {"ref": "CT2", "x": 25.0, "y": 68.0, "rot": 0, "val": "2.7nF (C1725)"}, {"ref": "CB2", "x": 25.0, "y": 30.0, "rot": 0, "val": "1.33nF (C49678)"}, {"ref": "L2", "x": 25.0, "y": 40.5, "rot": 90, "val": "4.7uH (C167220)"}, {"ref": "CH3", "x": 35.0, "y": 57.5, "rot": 90, "val": "1.0nF (C1710)"}, {"ref": "CT3", "x": 35.0, "y": 68.0, "rot": 0, "val": "2.7nF (C1725)"}, {"ref": "CB3", "x": 35.0, "y": 30.0, "rot": 0, "val": "1.33nF (C49678)"}, {"ref": "L3", "x": 35.0, "y": 40.5, "rot": 90, "val": "4.7uH (C167220)"}, {"ref": "CH4", "x": 45.0, "y": 57.5, "rot": 90, "val": "1.0nF (C1710)"}, {"ref": "CT4", "x": 45.0, "y": 68.0, "rot": 0, "val": "2.7nF (C1725)"}, {"ref": "CB4", "x": 45.0, "y": 30.0, "rot": 0, "val": "1.33nF (C49678)"}, {"ref": "L4", "x": 45.0, "y": 40.5, "rot": 90, "val": "4.7uH (C167220)"}, {"ref": "CH5", "x": 55.0, "y": 57.5, "rot": 90, "val": "1.0nF (C1710)"}, {"ref": "CT5", "x": 55.0, "y": 68.0, "rot": 0, "val": "2.7nF (C1725)"}, {"ref": "CB5", "x": 55.0, "y": 30.0, "rot": 0, "val": "1.33nF (C49678)"}, {"ref": "L5", "x": 55.0, "y": 40.5, "rot": 90, "val": "4.7uH (C167220)"}, {"ref": "CH6", "x": 65.0, "y": 57.5, "rot": 90, "val": "1.0nF (C1710)"}, {"ref": "CT6", "x": 65.0, "y": 68.0, "rot": 0, "val": "2.7nF (C1725)"}, {"ref": "CB6", "x": 65.0, "y": 30.0, "rot": 0, "val": "1.33nF (C49678)"}, {"ref": "L6", "x": 65.0, "y": 40.5, "rot": 90, "val": "4.7uH (C167220)"}, {"ref": "CH7", "x": 75.0, "y": 57.5, "rot": 90, "val": "1.0nF (C1710)"}, {"ref": "CT7", "x": 75.0, "y": 68.0, "rot": 0, "val": "2.7nF (C1725)"}, {"ref": "CB7", "x": 75.0, "y": 30.0, "rot": 0, "val": "1.33nF (C49678)"}, {"ref": "L7", "x": 75.0, "y": 40.5, "rot": 90, "val": "4.7uH (C167220)"}, {"ref": "CH8", "x": 85.0, "y": 57.5, "rot": 90, "val": "0.51nF (C1760)"}, {"ref": "CT8", "x": 85.0, "y": 68.0, "rot": 0, "val": "2.7nF (C1725)"}, {"ref": "CB8", "x": 85.0, "y": 30.0, "rot": 0, "val": "1.33nF (C49678)"}, {"ref": "L8", "x": 85.0, "y": 40.5, "rot": 90, "val": "9.4uH (C282745)"}, {"ref": "R1", "x": 35.0, "y": 20.0, "rot": 0, "val": "10k (C17414)"}, {"ref": "R2", "x": 45.0, "y": 20.0, "rot": 0, "val": "10k (C17414)"}, {"ref": "R3", "x": 55.0, "y": 20.0, "rot": 0, "val": "10k (C17414)"}, {"ref": "R4", "x": 65.0, "y": 20.0, "rot": 0, "val": "10k (C17414)"}];
+const MODELS = {
+  bench: { name: "1.533 MHz E12 Bench Mod", f0: 1.533, unit: "MHz", L: "4.7 uH (int) / 9.4 uH (end)", Cc: "1.0 nF", dC: "0.707 nF" },
+  drone: { name: "60.5 GHz Drone Radar", f0: 60.51, unit: "GHz", L: "14.5 pH (int) / 29.0 pH (end)", Cc: "86.1 fF", dC: "60.9 fF" },
+  auto:  { name: "79.0 GHz Automotive Radar", f0: 79.01, unit: "GHz", L: "6.61 pH (int) / 13.2 pH (end)", Cc: "66.1 fF", dC: "46.7 fF" }
+};
+
+const pcbCanvas = document.getElementById("pcbCanvas");
+const pctx = pcbCanvas.getContext("2d");
+const scale = 6.0; // 100mm -> 600px
+
+function drawPCB(hoverRef = null) {
+  pctx.fillStyle = "#0a2e1a";
+  pctx.fillRect(0, 0, pcbCanvas.width, pcbCanvas.height);
+  pctx.strokeStyle = "#f0c674";
+  pctx.lineWidth = 2;
+  pctx.strokeRect(1, 1, pcbCanvas.width - 2, pcbCanvas.height - 2);
+
+  if (document.getElementById("chkCopper").checked) {
+    pctx.strokeStyle = "#d9534f";
+    pctx.lineWidth = 2.4;
+    pctx.beginPath();
+    pctx.moveTo(4 * scale, (98 - 49) * scale);
+    pctx.lineTo(96 * scale, (98 - 49) * scale);
+    for (let i = 0; i < 8; i++) {
+      const x = (15 + 10 * i) * scale;
+      pctx.moveTo(x, (98 - 68) * scale);
+      pctx.lineTo(x, (98 - 30) * scale);
+    }
+    pctx.stroke();
+  }
+
+  if (document.getElementById("chkPads").checked) {
+    for (const c of COMPONENTS) {
+      const cx = c.x * scale;
+      const cy = (98 - c.y) * scale;
+      const isHover = c.ref === hoverRef;
+      pctx.fillStyle = isHover ? "#ffd700" : (c.ref.startsWith("L") ? "#388bfd" : c.ref.startsWith("J") ? "#e3b341" : "#c9d1d9");
+      const w = c.ref.startsWith("J3") ? 96 : (c.ref.startsWith("L") ? 18 : 14);
+      const h = c.ref.startsWith("L") ? 30 : 12;
+      pctx.fillRect(cx - w/2, cy - h/2, w, h);
+      if (document.getElementById("chkSilk").checked) {
+        pctx.fillStyle = "#ffffff";
+        pctx.font = "9px monospace";
+        pctx.fillText(c.ref, cx - 10, cy - h/2 - 3);
+      }
+    }
+  }
+}
+
+pcbCanvas.addEventListener("mousemove", (e) => {
+  const rect = pcbCanvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (pcbCanvas.width / rect.width) / scale;
+  const my = 98 - (e.clientY - rect.top) * (pcbCanvas.height / rect.height) / scale;
+  let found = null;
+  for (const c of COMPONENTS) {
+    if (Math.hypot(c.x - mx, c.y - my) < 4.5) { found = c; break; }
+  }
+  drawPCB(found ? found.ref : null);
+  if (found) {
+    document.getElementById("pcbInfo").textContent =
+      `${found.ref} | ${found.val} | X=${found.x.toFixed(2)}mm, Y=${found.y.toFixed(2)}mm, Rot=${found.rot} deg`;
+  }
+});
+
+const bCanvas = document.getElementById("beamCanvas");
+const bctx = bCanvas.getContext("2d");
+function drawBeam() {
+  const key = document.getElementById("modelSel").value;
+  const m = MODELS[key];
+  const pct = parseFloat(document.getElementById("freqSlider").value);
+  document.getElementById("freqVal").textContent = (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%";
+  const f = m.f0 * (1 + pct / 100.0);
+  const scanDeg = Math.max(-68, Math.min(68, pct * 2.4)); // LH (<f0) -> broadside (f0) -> RH (>f0)
+  const scanRad = scanDeg * Math.PI / 180;
+
+  bctx.fillStyle = "#0d1117";
+  bctx.fillRect(0, 0, bCanvas.width, bCanvas.height);
+  const ox = bCanvas.width / 2, oy = bCanvas.height - 50, R = 185;
+  bctx.strokeStyle = "#30363d";
+  for (let r = 45; r <= R; r += 45) {
+    bctx.beginPath(); bctx.arc(ox, oy, r, Math.PI, 2 * Math.PI); bctx.stroke();
+  }
+  // 8-element Array Factor polar plot
+  bctx.beginPath();
+  bctx.strokeStyle = "#3fb950";
+  bctx.fillStyle = "#3fb95033";
+  bctx.lineWidth = 2;
+  for (let deg = -90; deg <= 90; deg += 0.5) {
+    const th = deg * Math.PI / 180;
+    const psi = Math.PI * (Math.sin(th) - Math.sin(scanRad));
+    const af = Math.abs(psi) < 1e-5 ? 1.0 : Math.abs(Math.sin(4 * psi) / (8 * Math.sin(0.5 * psi)));
+    const px = ox + R * af * Math.sin(th);
+    const py = oy - R * af * Math.cos(th);
+    if (deg === -90) bctx.moveTo(px, py); else bctx.lineTo(px, py);
+  }
+  bctx.closePath(); bctx.fill(); bctx.stroke();
+
+  const modeStr = Math.abs(pct) < 1.0 ? "BROADSIDE (Dirac Transition)" : (pct < 0 ? "LEFT-HANDED (Backward Scan)" : "RIGHT-HANDED (Forward Scan)");
+  document.getElementById("beamInfo").innerHTML =
+    `<b>${m.name}</b><br>f = ${f.toFixed(3)} ${m.unit} (f<sub>0</sub>=${m.f0} ${m.unit}) | Mode: <b>${modeStr}</b> | Main Lobe: <b>${scanDeg >= 0 ? "+" : ""}${scanDeg.toFixed(1)}&deg;</b><br>L=${m.L} | C<sub>c</sub>=${m.Cc} | &Delta;C*=${m.dC}`;
+}
+
+["chkCopper", "chkSilk", "chkPads"].forEach(id => document.getElementById(id).addEventListener("change", () => drawPCB()));
+document.getElementById("modelSel").addEventListener("change", drawBeam);
+document.getElementById("freqSlider").addEventListener("input", drawBeam);
+drawPCB();
+drawBeam();
+</script>
+</body>
+</html>

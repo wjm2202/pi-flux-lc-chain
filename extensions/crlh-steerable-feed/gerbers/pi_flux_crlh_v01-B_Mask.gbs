@@ -1,0 +1,18 @@
+G04 pi-flux-lc-chain CRLH Steerable Radar Feed v0.1 Bench Mod*
+G04 Copyright (c) 2026 Glen Osborne (New Zealand)*
+G04 Bottom Solder Mask Openings (Header & SMA GND)*
+%TF.FileFunction,Soldermask,Bot*%
+%TF.GenerationSoftware,pi-flux-lc-chain,crlh-release-gen,3.0*%
+%TF.SameCoordinates,Original*%
+%FSLAX46Y46*%
+%MOMM*%
+%LPD*%
+%ADD13C,1.850000*%
+D13*
+X43650000Y12000000D03*
+X46190000Y12000000D03*
+X48730000Y12000000D03*
+X51270000Y12000000D03*
+X53810000Y12000000D03*
+X56350000Y12000000D03*
+M02*

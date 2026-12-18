@@ -1,0 +1,17 @@
+G04 pi-flux-lc-chain CRLH Steerable Radar Feed v0.1 Bench Mod*
+G04 Copyright (c) 2026 Glen Osborne (New Zealand)*
+G04 Bottom Silkscreen Fiducial Border*
+%TF.FileFunction,Legend,Bot*%
+%TF.GenerationSoftware,pi-flux-lc-chain,crlh-release-gen,3.0*%
+%TF.SameCoordinates,Original*%
+%FSLAX46Y46*%
+%MOMM*%
+%LPD*%
+%ADD10C,0.150000*%
+D10*
+X3000000Y3000000D02*
+X97000000Y3000000D01*
+X97000000Y95000000D01*
+X3000000Y95000000D01*
+X3000000Y3000000D01*
+M02*

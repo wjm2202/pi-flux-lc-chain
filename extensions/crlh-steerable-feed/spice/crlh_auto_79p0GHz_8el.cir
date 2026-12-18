@@ -1,0 +1,60 @@
+* pi-flux-lc-chain: 79.0 GHz 8-Element Automotive Radar CRLH SIW Feed
+* Copyright (c) 2026 Glen Osborne (New Zealand)
+* Balanced condition: DeltaC* = Cc / sqrt(2) = 46.7 fF
+* L_int = 6.61 pH, L_end = 13.2 pH, C_hub_total = 660.6 fF, Cc = 66.1 fF
+* C_eff = C_tot - DeltaC* = 613.9 fF -> f0 = 79.01 GHz
+
+.param L_int=6.61p L_end=13.2p
+.param C_eff_int=613.86f C_eff_end=306.93f
+.param Cc_val=66.1f
+.param R_ser=0.05 Z0=50
+
+Vin in_src 0 DC 0 AC 1
+Rsrc in_src n0 {Z0}
+
+CC1 n0 c1 {Cc_val}
+CC2 c1 c2 {Cc_val}
+CC3 c2 c3 {Cc_val}
+CC4 c3 c4 {Cc_val}
+CC5 c4 c5 {Cc_val}
+CC6 c5 c6 {Cc_val}
+CC7 c6 c7 {Cc_val}
+CC8 c7 c8 {Cc_val}
+CC9 c8 out {Cc_val}
+
+C1 c1 0 {C_eff_end}
+L1 c1 l1_r {L_end}
+RL1 l1_r 0 {R_ser}
+
+C2 c2 0 {C_eff_int}
+L2 c2 l2_r {L_int}
+RL2 l2_r 0 {R_ser}
+
+C3 c3 0 {C_eff_int}
+L3 c3 l3_r {L_int}
+RL3 l3_r 0 {R_ser}
+
+C4 c4 0 {C_eff_int}
+L4 c4 l4_r {L_int}
+RL4 l4_r 0 {R_ser}
+
+C5 c5 0 {C_eff_int}
+L5 c5 l5_r {L_int}
+RL5 l5_r 0 {R_ser}
+
+C6 c6 0 {C_eff_int}
+L6 c6 l6_r {L_int}
+RL6 l6_r 0 {R_ser}
+
+C7 c7 0 {C_eff_int}
+L7 c7 l7_r {L_int}
+RL7 l7_r 0 {R_ser}
+
+C8 c8 0 {C_eff_end}
+L8 c8 l8_r {L_end}
+RL8 l8_r 0 {R_ser}
+
+Rload out 0 {Z0}
+
+.ac lin 500 60Gig 100Gig
+.end

@@ -1,0 +1,77 @@
+{
+  "simulation": {
+    "status": "PASS",
+    "models_verified": [
+      "bench_1p533MHz_e12",
+      "drone_60p5GHz_8el",
+      "auto_79p0GHz_8el"
+    ],
+    "metrics": {
+      "bench_1p533MHz_e12": {
+        "label": "1.533 MHz E12 Bench Mod (v0.1 FR-4)",
+        "target_f0_Hz": 1533000.0,
+        "computed_f0_Hz": 1528140.7154622718,
+        "f0_error_pct": 0.317,
+        "delta_c_star_F": 7.071067811865476e-10,
+        "C_eff_F": 2.3078932188134527e-09,
+        "L_R_balanced_H": 1.0847098128423227e-05,
+        "S21_at_f0_dB": -0.408,
+        "S11_at_f0_dB": -31.037,
+        "beam_scan_min_deg": 0.0,
+        "beam_scan_max_deg": 0.0,
+        "plot_file": "",
+        "passed": true
+      },
+      "drone_60p5GHz_8el": {
+        "label": "60.5 GHz Drone Radar (8-Element SIW)",
+        "target_f0_Hz": 60500000000.0,
+        "computed_f0_Hz": 60509446675.563255,
+        "f0_error_pct": 0.0156,
+        "delta_c_star_F": 6.088189386016173e-14,
+        "C_eff_F": 4.771181061398383e-13,
+        "L_R_balanced_H": 8.03509005694269e-11,
+        "S21_at_f0_dB": -0.335,
+        "S11_at_f0_dB": -30.505,
+        "beam_scan_min_deg": -42.21,
+        "beam_scan_max_deg": 18.66,
+        "plot_file": "",
+        "passed": true
+      },
+      "auto_79p0GHz_8el": {
+        "label": "79.0 GHz Automotive Radar (8-Element SIW)",
+        "target_f0_Hz": 79000000000.0,
+        "computed_f0_Hz": 79010470657.4327,
+        "f0_error_pct": 0.0133,
+        "delta_c_star_F": 4.6739758236430793e-14,
+        "C_eff_F": 6.138602417635693e-13,
+        "L_R_balanced_H": 6.138602417635694e-11,
+        "S21_at_f0_dB": -0.335,
+        "S11_at_f0_dB": -29.887,
+        "beam_scan_min_deg": -43.02,
+        "beam_scan_max_deg": 21.74,
+        "plot_file": "",
+        "passed": true
+      }
+    }
+  },
+  "gerbers": {
+    "status": "PASS",
+    "gerber_files": 11,
+    "board_mm": [
+      100.0,
+      98.0
+    ]
+  },
+  "bom_cpl_kicad": {
+    "status": "PASS",
+    "component_count": 48
+  },
+  "spice_and_firmware": {
+    "status": "PASS",
+    "spice_decks": 3,
+    "firmware_targets": [
+      "MicroPython",
+      "Pico-SDK-C"
+    ]
+  }
+}

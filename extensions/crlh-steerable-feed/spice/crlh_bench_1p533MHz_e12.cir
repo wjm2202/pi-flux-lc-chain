@@ -1,0 +1,87 @@
+* pi-flux-lc-chain: 1.533 MHz E12 Bench Mod (8-Cell CRLH Steerable Feed)
+* Copyright (c) 2026 Glen Osborne (New Zealand)
+* Topology: 8-cell balanced CRLH ladder, DeltaC* = Cc / sqrt(2)
+* Interior: L = 4.7 uH, CH = 1.0 nF | Ends: L = 9.4 uH, CH = 0.51 nF
+* Rims: C_top = 2.7 nF, C_bot = 1.33 nF | Coupling: Cc = 1.0 nF
+
+.param L_int=4.7u L_end=9.4u
+.param CH_int=1.0n CH_end=0.51n
+.param CT_rim=2.7n CB_rim=1.33n
+.param Cc_val=1.0n
+.param R_ser=0.15 Z0=50
+
+Vin in_src 0 DC 0 AC 1 SIN(0 1 1.533Meg)
+Rsrc in_src n0 {Z0}
+
+* Series Coupling Capacitors (Cc = 1.0 nF)
+CC1 n0 c1 {Cc_val}
+CC2 c1 c2 {Cc_val}
+CC3 c2 c3 {Cc_val}
+CC4 c3 c4 {Cc_val}
+CC5 c4 c5 {Cc_val}
+CC6 c5 c6 {Cc_val}
+CC7 c6 c7 {Cc_val}
+CC8 c7 c8 {Cc_val}
+CC9 c8 out {Cc_val}
+
+* Cell 1 (End)
+CH1 c1 0 {CH_end}
+CT1 c1 0 {CT_rim}
+CB1 c1 0 {CB_rim}
+L1  c1 l1_r {L_end}
+RL1 l1_r 0 {R_ser}
+
+* Cells 2..7 (Interior)
+CH2 c2 0 {CH_int}
+CT2 c2 0 {CT_rim}
+CB2 c2 0 {CB_rim}
+L2  c2 l2_r {L_int}
+RL2 l2_r 0 {R_ser}
+
+CH3 c3 0 {CH_int}
+CT3 c3 0 {CT_rim}
+CB3 c3 0 {CB_rim}
+L3  c3 l3_r {L_int}
+RL3 l3_r 0 {R_ser}
+
+CH4 c4 0 {CH_int}
+CT4 c4 0 {CT_rim}
+CB4 c4 0 {CB_rim}
+L4  c4 l4_r {L_int}
+RL4 l4_r 0 {R_ser}
+
+CH5 c5 0 {CH_int}
+CT5 c5 0 {CT_rim}
+CB5 c5 0 {CB_rim}
+L5  c5 l5_r {L_int}
+RL5 l5_r 0 {R_ser}
+
+CH6 c6 0 {CH_int}
+CT6 c6 0 {CT_rim}
+CB6 c6 0 {CB_rim}
+L6  c6 l6_r {L_int}
+RL6 l6_r 0 {R_ser}
+
+CH7 c7 0 {CH_int}
+CT7 c7 0 {CT_rim}
+CB7 c7 0 {CB_rim}
+L7  c7 l7_r {L_int}
+RL7 l7_r 0 {R_ser}
+
+* Cell 8 (End)
+CH8 c8 0 {CH_end}
+CT8 c8 0 {CT_rim}
+CB8 c8 0 {CB_rim}
+L8  c8 l8_r {L_end}
+RL8 l8_r 0 {R_ser}
+
+Rload out 0 {Z0}
+
+* Analyses
+.ac dec 400 200k 6Meg
+.tran 20n 10u 0 10n
+.control
+  run
+  wrdata bench_1p533MHz_ac.dat vdb(out) vp(out)
+.endc
+.end

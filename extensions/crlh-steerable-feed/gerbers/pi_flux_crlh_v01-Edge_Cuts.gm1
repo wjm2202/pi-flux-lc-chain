@@ -1,0 +1,17 @@
+G04 pi-flux-lc-chain CRLH Steerable Radar Feed v0.1 Bench Mod*
+G04 Copyright (c) 2026 Glen Osborne (New Zealand)*
+G04 Board Outline 100.0 x 98.0 mm*
+%TF.FileFunction,Profile,NP*%
+%TF.GenerationSoftware,pi-flux-lc-chain,crlh-release-gen,3.0*%
+%TF.SameCoordinates,Original*%
+%FSLAX46Y46*%
+%MOMM*%
+%LPD*%
+%ADD10C,0.100000*%
+D10*
+X0Y0D02*
+X100000000Y0D01*
+X100000000Y98000000D01*
+X0Y98000000D01*
+X0Y0D01*
+M02*
