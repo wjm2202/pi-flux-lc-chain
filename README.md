@@ -97,3 +97,13 @@ The most useful contribution right now is a real NanoVNA `S21` plot or scope cap
 ## License
 
 Hardware (`kicad/`, `gerbers/`, `docs/`, BOM and wiring docs) is under [CERN-OHL-P-2.0](LICENSE-HARDWARE). Software (`sim/`, `firmware/`, `spice/`) is under [MIT](LICENSE). [LICENSING.md](LICENSING.md) maps each file to its licence.
+
+---
+
+## Extensions & Application Modules
+
+The core v0.1 board, KiCad project, and Gerbers above remain frozen. Self-contained extensions live under [`extensions/`](./extensions/):
+
+| Extension | Description | Start Here |
+| :--- | :--- | :--- |
+| **Drone & Autonomy CRLH Steerable Radar Feed** | Push-pull rim balance (`ΔC* = Cc / √2`) closes the `0°` broadside stopband: `60.5 GHz` 8-element drone SIW radar (`67.3°` FOV, `9.7 cm` ΔR, `19.8 mm` wide), `79.0 GHz` automotive/corridor scaling (`45.2°` FOV, `15.2 mm` wide), **+** zero-respin `1.533 MHz` v0.1 E12 bench mod | [`extensions/crlh-steerable-feed/README.md`](./extensions/crlh-steerable-feed/README.md) |

@@ -1,0 +1,83 @@
+* 4-Diamond Pi-Flux CRLH Steerable Feed — 1.533 MHz v0.1 Zero-Respin E12 Bench Mod
+* Converts v0.1 standing-wave cage into a balanced CRLH phase-scanning feed:
+*   - End hubs H0, H4: half-cell terminations (9.4 uH = 2x4.7uH, 0.5 nF, 180 Ohm)
+*   - Push-pull rims:  CRT = 2.0n + dC, CRB = 2.0n - dC
+*   - Step dC = 0.7n (E12 active balanced CRLH, ~Cc/sqrt(2)) vs dC = 0 (electronic mute!)
+* Probe in LTspice:
+*   - Transmission S21:  20*log10(abs(2*V(H4P,H4N)))
+*   - Return loss S11:   20*log10(abs(2*V(H0P,H0N)-1))
+*   - Cell phase H1->H2: ph(V(H2P,H2N)/V(H1P,H1N))  (+85 deg -> 0 deg @ 1.533 MHz -> -78 deg!)
+
+.param L0=4.7u
+.param RS=0.6
+.param CC=1n
+.param dC=0.7n
+
+.subckt TANK P N PARAMS: CT=1n LVAL=4.7u RSER=0.6
+L1 P MID {LVAL}
+R1 MID N {RSER}
+C1 P N {CT}
+RBP P 0 100k
+RBN N 0 100k
+.ends TANK
+
+XH0 H0P H0N TANK CT=0.5n LVAL={2*L0} RSER={2*RS}
+XH1 H1P H1N TANK CT=1.0n LVAL={L0}   RSER={RS}
+XH2 H2P H2N TANK CT=1.0n LVAL={L0}   RSER={RS}
+XH3 H3P H3N TANK CT=1.0n LVAL={L0}   RSER={RS}
+XH4 H4P H4N TANK CT=0.5n LVAL={2*L0} RSER={2*RS}
+
+XRT0 RT0P RT0N TANK CT={2.0n+dC} LVAL={L0} RSER={RS}
+XRB0 RB0P RB0N TANK CT={2.0n-dC} LVAL={L0} RSER={RS}
+XRT1 RT1P RT1N TANK CT={2.0n+dC} LVAL={L0} RSER={RS}
+XRB1 RB1P RB1N TANK CT={2.0n-dC} LVAL={L0} RSER={RS}
+XRT2 RT2P RT2N TANK CT={2.0n+dC} LVAL={L0} RSER={RS}
+XRB2 RB2P RB2N TANK CT={2.0n-dC} LVAL={L0} RSER={RS}
+XRT3 RT3P RT3N TANK CT={2.0n+dC} LVAL={L0} RSER={RS}
+XRB3 RB3P RB3N TANK CT={2.0n-dC} LVAL={L0} RSER={RS}
+
+C0_1P H0P  RT0P {CC}
+C0_1N H0N  RT0N {CC}
+C0_2P RT0P H1P  {CC}
+C0_2N RT0N H1N  {CC}
+C0_3P H0P  RB0P {CC}
+C0_3N H0N  RB0N {CC}
+C0_4X RB0P H1N  {CC}
+C0_4Y RB0N H1P  {CC}
+
+C1_1P H1P  RT1P {CC}
+C1_1N H1N  RT1N {CC}
+C1_2P RT1P H2P  {CC}
+C1_2N RT1N H2N  {CC}
+C1_3P H1P  RB1P {CC}
+C1_3N H1N  RB1N {CC}
+C1_4X RB1P H2N  {CC}
+C1_4Y RB1N H2P  {CC}
+
+C2_1P H2P  RT2P {CC}
+C2_1N H2N  RT2N {CC}
+C2_2P RT2P H3P  {CC}
+C2_2N RT2N H3N  {CC}
+C2_3P H2P  RB2P {CC}
+C2_3N H2N  RB2N {CC}
+C2_4X RB2P H3N  {CC}
+C2_4Y RB2N H3P  {CC}
+
+C3_1P H3P  RT3P {CC}
+C3_1N H3N  RT3N {CC}
+C3_2P RT3P H4P  {CC}
+C3_2N RT3N H4N  {CC}
+C3_3P H3P  RB3P {CC}
+C3_3N H3N  RB3N {CC}
+C3_4X RB3P H4N  {CC}
+C3_4Y RB3N H4P  {CC}
+
+VS_P  SRC_P 0 AC 0.5
+VS_N  SRC_N 0 AC -0.5
+RS_P  SRC_P H0P 90
+RS_N  SRC_N H0N 90
+RLOAD H4P   H4N 180
+
+.step param dC list 0.7n 0
+.ac lin 481 1.30Meg 1.78Meg
+.end
